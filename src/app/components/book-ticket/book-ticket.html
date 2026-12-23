@@ -1,0 +1,153 @@
+<ng-container *ngIf="selectedFlight || receipt">
+  <h2 class="page-title">
+    {{ auth.currentUser()?.role === 'Agent' ? 'Agent Ticket Issuance & Payment' : 'Book Your Flight Ticket' }}
+  </h2>
+
+  <!-- Celebratory Confirmed Receipt Card -->
+  <div *ngIf="receipt" class="card receipt-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+      <span class="badge confirmed-badge">✓ CONFIRMED & PAID • BOOKING ID #{{ receipt.id }}</span>
+      <a routerLink="/my-bookings" class="btn btn-outline" style="padding: 0.4rem 0.9rem; font-size: 0.84rem; text-decoration: none;">
+        View My Bookings →
+      </a>
+    </div>
+    <h3>{{ receipt.flightNumber }} ({{ receipt.route }}) — Flight ID #{{ receipt.flightId }}</h3>
+    <p>
+      Passenger: <strong>{{ receipt.passengerName }}</strong> (Passenger ID #{{ receipt.passengerId }} • {{ receipt.seatPreference }} Seat)
+    </p>
+    <p>
+      Departure: <strong>{{ receipt.departureTime | date:'medium' }}</strong> |
+      Paid: <strong>₹{{ receipt.totalAmount | number }}</strong> ({{ receipt.paymentMethod }})
+    </p>
+  </div>
+
+  <div class="booking-grid" *ngIf="selectedFlight">
+    <!-- Left Column: Interactive Passenger & Payment Form -->
+    <div class="card">
+      <form #bookingForm="ngForm" (ngSubmit)="bookingForm.valid && book()">
+        <h3>1. Passenger Information</h3>
+
+        <div class="form-group">
+          <label>Customer Email (links E-Ticket to Customer account)</label>
+          <input [(ngModel)]="customerEmail" name="cEmail" #cEmail="ngModel" type="email" email [readonly]="auth.currentUser()?.role === 'Customer'" required />
+          <small class="err-text" *ngIf="cEmail.invalid && cEmail.touched">Valid customer email is required.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Passenger Full Name</label>
+          <input [(ngModel)]="passenger.fullName" name="pn" #pn="ngModel" minlength="2" placeholder="Enter full name as per ID" required />
+          <small class="err-text" *ngIf="pn.invalid && pn.touched">Passenger name must be at least 2 characters.</small>
+        </div>
+
+        <div class="two-col-meta">
+          <div class="form-group">
+            <label>Age</label>
+            <input [(ngModel)]="passenger.age" name="pa" #pa="ngModel" type="number" min="1" max="120" required />
+            <small class="err-text" *ngIf="pa.invalid && pa.touched">Age must be 1–120.</small>
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select [(ngModel)]="passenger.gender" name="pg">
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive Visual Seat Preference Picker -->
+        <!-- Interactive Cabin Seat Preference Picker -->
+<div class="form-group">
+  <label>Choose Seat Preference (Tap a Cabin Zone)</label>
+
+  <div class="cabin-map">
+    <div class="cabin-legend">
+      <button type="button" class="pill-choice" [class.active]="passenger.seatPreference === 'Window'" (click)="selectSeatPreference('Window')">
+        🪟 Window (A / F)
+      </button>
+      <button type="button" class="pill-choice" [class.active]="passenger.seatPreference === 'Middle'" (click)="selectSeatPreference('Middle')">
+        💺 Middle (B / E)
+      </button>
+      <button type="button" class="pill-choice" [class.active]="passenger.seatPreference === 'Aisle'" (click)="selectSeatPreference('Aisle')">
+        🚶 Aisle (C / D)
+      </button>
+    </div>
+
+    <div class="fuselage-grid">
+      <div *ngFor="let row of cabinRows" class="seat-row">
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Window'" (click)="selectSeatPreference('Window')">{{ row }}A</button>
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Middle'" (click)="selectSeatPreference('Middle')">{{ row }}B</button>
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Aisle'" (click)="selectSeatPreference('Aisle')">{{ row }}C</button>
+        <span class="aisle-gap">{{ row }}</span>
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Aisle'" (click)="selectSeatPreference('Aisle')">{{ row }}D</button>
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Middle'" (click)="selectSeatPreference('Middle')">{{ row }}E</button>
+        <button type="button" class="mini-seat" [class.selected]="passenger.seatPreference === 'Window'" (click)="selectSeatPreference('Window')">{{ row }}F</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+        <div class="form-group">
+          <label>Contact Phone (10 digits)</label>
+          <input [(ngModel)]="passenger.phone" name="pp" #pp="ngModel" pattern="^[0-9]{10}$" placeholder="9876543210" required />
+          <small class="err-text" *ngIf="pp.invalid && pp.touched">Enter a valid 10-digit mobile number.</small>
+        </div>
+
+        <h3 class="section-gap">2. Payment Method</h3>
+        <div class="choice-grid" style="margin-bottom: 1.25rem;">
+          <button type="button" class="choice-card"
+                  [class.active]="paymentMethod === 'Card'"
+                  (click)="paymentMethod = 'Card'">
+            <span class="choice-icon">💳</span>
+            <strong>Card</strong>
+            <small>Credit / Debit</small>
+          </button>
+          <button type="button" class="choice-card"
+                  [class.active]="paymentMethod === 'UPI'"
+                  (click)="paymentMethod = 'UPI'">
+            <span class="choice-icon">⚡</span>
+            <strong>UPI</strong>
+            <small>Instant Pay</small>
+          </button>
+          <button type="button" class="choice-card"
+                  [class.active]="paymentMethod === 'NetBanking'"
+                  (click)="paymentMethod = 'NetBanking'">
+            <span class="choice-icon">🏦</span>
+            <strong>Net Banking</strong>
+            <small>All Major Banks</small>
+          </button>
+        </div>
+
+        <button class="btn book-btn full-width" type="submit" [disabled]="bookingForm.invalid">
+          Confirm Booking & Pay ₹{{ selectedFlight.price | number }} →
+        </button>
+      </form>
+    </div>
+
+    <!-- Right Column: Cabin Visual & Flight Summary -->
+    <div class="card summary-card">
+      <div class="summary-banner">
+  <img [src]="getSeatImage()"
+       [alt]="passenger.seatPreference + ' seat preview'"
+       onerror="this.style.display='none'"
+       class="img-cover" />
+  <span class="cabin-tag">{{ passenger.seatPreference }} Seat Selected</span>
+</div>
+
+      
+
+      <h3>Selected Flight Summary</h3>
+      <p><span class="badge">{{ selectedFlight.flightNumber }} (ID #{{ selectedFlight.id }})</span></p>
+      <h4>{{ selectedFlight.origin }} <span style="color: var(--accent);">✈</span> {{ selectedFlight.destination }}</h4>
+      <p class="muted">Departure: {{ selectedFlight.departureTime | date:'medium' }}</p>
+      <p class="muted">Seats Remaining: <strong style="color: var(--success);">{{ selectedFlight.availableSeats }}</strong></p>
+      <hr />
+      <div class="total-row">
+        <span>Total Fare</span>
+        <span class="total-price">₹{{ selectedFlight.price | number }}</span>
+      </div>
+      <a routerLink="/flights" class="change-link">← Change Flight</a>
+    </div>
+  </div>
+</ng-container>

@@ -1,0 +1,75 @@
+<div class="card hero-banner">
+  <span class="live-chip">Live Routes & Instant E-Tickets</span>
+  <h2>Find Your Next Flight</h2>
+  <p>Search real-time routes, schedules, and seat availability.</p>
+
+  <!-- One-Click Popular Route Pills -->
+  <div class="quick-routes">
+    <button type="button" *ngFor="let r of popularRoutes" class="route-chip"
+            (click)="quickSearch(r.origin, r.destination)">
+      {{ r.origin }} ✈ {{ r.destination }}
+    </button>
+  </div>
+
+  <form (ngSubmit)="search()" class="search-grid">
+    <div class="form-group">
+      <label>From (Origin)</label>
+      <input [(ngModel)]="origin" name="origin" placeholder="e.g. Delhi" required />
+    </div>
+
+    <button type="button" class="swap-btn" (click)="swapCities()" title="Swap Origin & Destination">⇄</button>
+
+    <div class="form-group">
+      <label>To (Destination)</label>
+      <input [(ngModel)]="destination" name="destination" placeholder="e.g. Mumbai" required />
+    </div>
+
+    <button class="btn btn-white" type="submit">Search Flights</button>
+  </form>
+</div>
+
+<!-- Empty State Banner -->
+<div *ngIf="searched && flights.length === 0" class="card empty-state">
+  <img [src]="destinationImages['default']" (error)="onImgError($event)" alt="Aircraft in sky" class="empty-img" />
+  <h3>No Direct Flights Found</h3>
+  <p>No direct flights found between <strong>{{ origin }}</strong> and <strong>{{ destination }}</strong>. Try swapping cities or picking a popular route above.</p>
+</div>
+
+<!-- Flight Card Destination Thumbnail -->
+
+
+
+<div class="flight-list">
+  <div *ngFor="let f of flights" class="card flight-card">
+    <div class="flight-thumb">
+  <img [src]="getCityImage(f.destination)" [alt]="f.destination" (error)="onImgError($event)" class="img-cover" />
+  <span class="dest-tag">{{ f.destination }}</span>
+</div>
+
+    <div>
+      <span class="badge">{{ f.flightNumber }}</span>
+      <div class="route-visual">
+        <strong>{{ f.origin }}</strong>
+        <div class="route-track">
+          <span class="plane route-plane">✈</span>
+        </div>
+        <strong>{{ f.destination }}</strong>
+      </div>
+      <p class="time">Departure: {{ f.departureTime | date:'medium' }}</p>
+    </div>
+
+    <div class="price-box">
+      <div>
+        <div class="price">₹{{ f.price | number }}</div>
+        <div class="seats">{{ f.availableSeats }} seats left</div>
+      </div>
+
+      <button *ngIf="auth.getUser()?.role === 'Agent' || auth.getUser()?.role === 'Customer'" class="btn" (click)="book(f)">
+        Select & Book →
+      </button>
+      <a *ngIf="!auth.getUser()" routerLink="/login" class="btn btn-outline signin-link">
+        Sign In to Book
+      </a>
+    </div>
+  </div>
+</div>

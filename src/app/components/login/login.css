@@ -1,0 +1,258 @@
+.auth-split-wrapper {
+  max-width: 900px;
+  margin: 2.75rem auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--surface);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 22px 45px -12px rgba(15, 76, 129, 0.2);
+  animation: cardRise 0.5s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* Left Aviation Image Showcase */
+.auth-hero-panel {
+  position: relative;
+  background:
+    linear-gradient(155deg, rgba(10, 54, 92, 0.88) 0%, rgba(15, 76, 129, 0.82) 55%, rgba(2, 132, 199, 0.78) 100%),
+    url('/assets/hero-sky.jpg') center/cover no-repeat;
+  color: #fff;
+  padding: 2.5rem 2.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.auth-hero-panel::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.auth-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.sky-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.auth-hero-content h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.auth-hero-content p {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+/* Mini Cruising Airplane Track */
+.mini-flight-route {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(15, 23, 42, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  margin: 0.35rem 0;
+}
+
+.mini-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.5) 0 5px, transparent 5px 10px);
+}
+
+.mini-plane {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  transform: translate(-50%, -50%);
+  color: #38bdf8;
+  font-size: 1rem;
+  animation: miniCruise 3.4s ease-in-out infinite;
+}
+
+@keyframes miniCruise {
+  0%, 100% { left: 10%; }
+  50% { left: 90%; }
+}
+
+.feature-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.feature-badges span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+}
+
+/* Right Interactive Form Panel */
+.auth-form-panel {
+  padding: 2.35rem 2.15rem;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 1.4rem;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.5rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.22s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.tab-btn.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.auth-form-panel h2 {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 1.4rem;
+}
+
+.slide-field {
+  animation: slideDownField 0.28s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+@keyframes slideDownField {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap input {
+  width: 100%;
+  padding-right: 2.6rem;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.eye-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.toggle-text {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.toggle-text a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.toggle-text a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .auth-split-wrapper {
+    grid-template-columns: 1fr;
+    margin: 1.5rem auto;
+  }
+  .auth-hero-panel {
+    padding: 1.85rem 1.5rem;
+  }
+}
+
+.back-flights-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  margin-bottom: 1.1rem;
+  transition: color 0.2s ease, transform 0.2s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.back-flights-link:hover {
+  color: var(--primary);
+  transform: translateX(-3px);
+}
+

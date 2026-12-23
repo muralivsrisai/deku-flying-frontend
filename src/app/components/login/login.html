@@ -1,0 +1,87 @@
+<div class="auth-split-wrapper">
+  <!-- Left Panel: Aviation Photo, Animated Flight Path & Highlights -->
+  <div class="auth-hero-panel">
+    <div class="auth-hero-content">
+      <span class="sky-pill">✈ OFM Aviation Portal</span>
+      <h2>Seamless Skies,<br />Effortless Bookings.</h2>
+      <p>Search live domestic routes, choose your preferred cabin zone, and manage e-tickets in real time.</p>
+
+      <!-- Animated Route Graphic -->
+      <div class="mini-flight-route">
+        <span>BOM</span>
+        <div class="mini-track">
+          <span class="mini-plane">✈</span>
+        </div>
+        <span>DEL</span>
+      </div>
+
+      <div class="feature-badges">
+        <span>⚡ Instant Seat Lock</span>
+        <span>🛡️ Rate-Protected Auth</span>
+        <span>🎫 Digital Boarding Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Interactive Auth Form -->
+  <div class="auth-form-panel">
+    <a routerLink="/flights" class="back-flights-link">← Browse Flights</a>
+
+    <!-- Interactive Mode Switcher Tabs -->
+    <div class="auth-tabs">
+      <button type="button" class="tab-btn" [class.active]="!isRegister"
+              (click)="isRegister = false; toast = ''; error = ''">
+        Sign In
+      </button>
+      <button type="button" class="tab-btn" [class.active]="isRegister"
+              (click)="isRegister = true; toast = ''; error = ''">
+        Sign Up
+      </button>
+    </div>
+
+    <h2>{{ isRegister ? 'Create Customer Account' : 'Welcome Back' }}</h2>
+    <p class="subtitle">{{ isRegister ? 'Register to search and book flights.' : 'Sign in to access your OFM portal.' }}</p>
+
+    <div *ngIf="toast" class="toast">{{ toast }}</div>
+    <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+    <form #authForm="ngForm" (ngSubmit)="authForm.valid && submit()">
+      <div class="form-group slide-field" *ngIf="isRegister">
+        <label>Full Name</label>
+        <input [(ngModel)]="fullName" name="fullName" #fn="ngModel" minlength="2" placeholder="e.g. Aarav Sharma" required />
+        <small class="err-text" *ngIf="fn.invalid && fn.touched">Full name must be at least 2 characters.</small>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input [(ngModel)]="email" name="email" #em="ngModel" type="email" email placeholder="name@example.com" required />
+        <small class="err-text" *ngIf="em.invalid && em.touched">Please enter a valid email address.</small>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <div class="password-wrap">
+          <input [(ngModel)]="password" name="password" #pw="ngModel"
+                 [type]="showPassword ? 'text' : 'password'"
+                 minlength="6" placeholder="••••••••" required />
+          <button type="button" class="eye-btn" (click)="showPassword = !showPassword"
+                  [title]="showPassword ? 'Hide password' : 'Show password'">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <small class="err-text" *ngIf="pw.invalid && pw.touched">Password must be at least 6 characters.</small>
+      </div>
+
+      <button class="btn book-btn full-width" type="submit" [disabled]="authForm.invalid">
+        {{ isRegister ? 'Create Account →' : 'Sign In →' }}
+      </button>
+    </form>
+
+    <p class="toggle-text">
+      {{ isRegister ? 'Already registered?' : 'New customer?' }}
+      <a href="javascript:void(0)" (click)="isRegister = !isRegister; toast = ''; error = ''">
+        {{ isRegister ? 'Sign In' : 'Create an account' }}
+      </a>
+    </p>
+  </div>
+</div>

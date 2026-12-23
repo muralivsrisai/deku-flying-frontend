@@ -1,0 +1,172 @@
+<div class="header-row">
+  <div style="display: flex; align-items: center; gap: 0.75rem;">
+    <h2>{{ auth.currentUser()?.role === 'Customer' ? 'My Flight Bookings' : 'All Issued Bookings' }}</h2>
+    @if (syncing) {
+      <span class="sync-badge">Syncing...</span>
+    }
+  </div>
+
+  @if (auth.currentUser()?.role !== 'Admin') {
+    <a routerLink="/flights" class="btn book-btn">+ Book New Flight</a>
+  }
+</div>
+
+<div class="filter-bar">
+  <button class="btn filter-btn" [class.active]="selectedFilter === 'ALL'" (click)="selectedFilter = 'ALL'">
+    All ({{ bookings.length }})
+  </button>
+  <button class="btn filter-btn" [class.active]="selectedFilter === 'Confirmed'" (click)="selectedFilter = 'Confirmed'">
+    Confirmed
+  </button>
+  <button class="btn filter-btn" [class.active]="selectedFilter === 'Cancelled'" (click)="selectedFilter = 'Cancelled'">
+    Cancelled
+  </button>
+</div>
+
+@if (!syncing && filteredBookings.length === 0) {
+  <div class="card empty-box">
+    <p>No bookings found for this filter.</p>
+  </div>
+}
+
+<div class="ticket-grid">
+  @for (b of filteredBookings; track b.id) {
+    <div class="card ticket-card" [class.cancelled-card]="b.status === 'Cancelled'">
+      <div class="ticket-top">
+        <span class="badge">BOOKING #{{ b.id }} • {{ b.flightNumber }}</span>
+        <div style="display: flex; align-items: center; gap: 0.45rem;">
+          @if (b.status !== 'Cancelled') {
+            <button type="button" class="flip-btn" (click)="toggleFlip(b.id)">
+              {{ flippedId === b.id ? '↺ Details' : '🎫 E-Pass' }}
+            </button>
+          }
+          <span class="status-pill" [class.cancelled-pill]="b.status === 'Cancelled'">{{ b.status }}</span>
+        </div>
+      </div>
+
+      <h3 style="margin: 0.15rem 0;">{{ b.route }}</h3>
+      <p style="font-size: 0.85rem; color: var(--muted);">Departure: {{ b.departureTime | date:'medium' }}</p>
+
+      <!-- Flipped E-Boarding Pass View -->
+      @if (flippedId === b.id) {
+        <div class="boarding-pass-back">
+          <div class="bp-grid">
+            <div><small>GATE</small><strong>B{{ (b.flightId % 12) + 1 }}</strong></div>
+            <div><small>SEAT ZONE</small><strong>{{ b.seatPreference }}</strong></div>
+            <div><small>BOARDING</small><strong>45 MIN PRIOR</strong></div>
+          </div>
+          <div class="barcode-bars"></div>
+          <small class="bp-serial">OFM-{{ b.flightNumber }}-{{ b.id }}-P{{ b.passengerId }}</small>
+        </div>
+      } @else if (editingId !== b.id) {
+        <div class="ticket-body">
+          <div><small>Flight</small><strong>{{ b.flightNumber }} (ID #{{ b.flightId }})</strong></div>
+          <div><small>Passenger</small><strong>{{ b.passengerName }} (ID #{{ b.passengerId }})</strong></div>
+          <div><small>Seat Preference</small><strong>{{ b.seatPreference }}</strong></div>
+          <div><small>Booked By</small><strong>{{ b.agentId ? 'Agent #' + b.agentId : 'Direct Customer' }}</strong></div>
+        </div>
+      } @else {
+        <div class="edit-form">
+          <div>
+            <small>Passenger Name</small>
+            <input type="text" [(ngModel)]="editForm.passengerName" class="form-input" />
+          </div>
+          <div>
+            <small>Seat Preference</small>
+            <select [(ngModel)]="editForm.seatPreference" class="form-input">
+              <option value="Window">Window</option>
+              <option value="Aisle">Aisle</option>
+              <option value="Middle">Middle</option>
+            </select>
+          </div>
+          @if (auth.currentUser()?.role !== 'Customer') {
+            <div>
+              <small>Customer Email</small>
+              <input type="email" [(ngModel)]="editForm.customerEmail" class="form-input" />
+            </div>
+          }
+        </div>
+      }
+
+      <div class="ticket-footer">
+        <span>Payment: <strong>{{ b.payment?.paymentMethod || 'Card' }}</strong> ({{ b.payment?.status || 'Paid' }})</span>
+        <span class="fare">₹{{ b.totalAmount | number }}</span>
+      </div>
+
+      <!-- Agent <-> Customer Communication Bar -->
+      @if ((auth.currentUser()?.role === 'Customer' && b.agentId) || auth.currentUser()?.role === 'Agent') {
+        <div class="comm-bar">
+          <span style="font-size: 0.8rem; color: var(--muted);">
+            {{ auth.currentUser()?.role === 'Customer' ? 'Issued by Agent #' + b.agentId : 'Customer: ' + b.customerEmail }}
+          </span>
+          <button class="contact-toggle-btn" (click)="toggleContact(b)">
+            {{ contactBookingId === b.id ? 'Hide Contact' : (auth.currentUser()?.role === 'Customer' ? 'Contact Agent' : 'Contact Customer') }}
+          </button>
+        </div>
+      }
+
+      <!-- Expanded Contact Details -->
+      @if (contactBookingId === b.id && activeContact) {
+        <div class="contact-drawer">
+          <div><strong>{{ activeContact.type === 'agent' ? 'Agent Name:' : 'Passenger / Customer:' }}</strong> {{ activeContact.name }}</div>
+          <div>
+            <strong>Email:</strong>
+            <a [href]="'mailto:' + activeContact.email + '?subject=Flight%20' + b.flightNumber + '%20(Booking%20%23' + b.id + ')'"
+               style="color: var(--accent); margin-left: 0.35rem;">
+              {{ activeContact.email }}
+            </a>
+          </div>
+          @if (activeContact.phone) {
+            <div>
+              <strong>Phone:</strong>
+              <a [href]="'tel:' + activeContact.phone" style="color: var(--success); font-weight: 700; margin-left: 0.35rem;">
+                {{ activeContact.phone }} (Call)
+              </a>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Edit & Cancel Actions -->
+      @if (b.status !== 'Cancelled') {
+        <div class="ticket-actions">
+          @if (editingId !== b.id) {
+            <button class="btn edit-btn" (click)="startEdit(b)">Edit</button>
+            <button class="btn cancel-btn" (click)="cancelBooking(b)">Cancel Booking</button>
+          } @else {
+            <button class="btn save-btn" [disabled]="syncing" (click)="saveEdit(b)">Save</button>
+            <button class="btn cancel-edit-btn" (click)="cancelEdit()">Close</button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Verified Travel Agents Directory (Always Visible for Customers) -->
+@if (auth.currentUser()?.role === 'Customer' && agents.length > 0) {
+  <div class="card agents-directory-card">
+    <h3>Verified Travel Agents Directory</h3>
+    <p class="dir-subtitle">Need assistance booking or modifying a trip? Contact any of our travel agents directly.</p>
+
+    <div class="agents-grid">
+      @for (agent of agents; track agent.id) {
+        <div class="agent-dir-item">
+          <div class="agent-dir-top">
+            <div style="display: flex; align-items: center; gap: 0.55rem;">
+              <span class="agent-avatar">{{ agent.fullName.charAt(0) }}</span>
+              <strong>{{ agent.fullName }}</strong>
+            </div>
+            <span class="badge">Agent #{{ agent.id }}</span>
+          </div>
+          <small style="color: var(--muted);">{{ agent.email }}</small>
+          <a [href]="'mailto:' + agent.email + '?subject=Flight%20Booking%20Assistance'"
+             class="btn book-btn"
+             style="margin-top: 0.45rem; text-align: center; text-decoration: none; font-size: 0.82rem; padding: 0.45rem;">
+            Email Agent
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+}

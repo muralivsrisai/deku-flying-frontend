@@ -1,0 +1,34 @@
+<header class="navbar">
+  <div class="nav-container">
+    <a routerLink="/flights" class="brand">Deku Aeropaths</a>
+
+    <nav class="nav-links">
+      <a routerLink="/flights" routerLinkActive="active">Search Flights</a>
+
+      @if (auth.currentUser()?.role === 'Admin') {
+        <a routerLink="/admin" routerLinkActive="active">Admin Console</a>
+      }
+
+      @if (auth.currentUser() && auth.currentUser()?.role !== 'Admin' && flightService.selectedFlight()?.id) {
+  <a routerLink="/book-ticket" routerLinkActive="active">Book Ticket</a>
+}
+
+
+      @if (auth.currentUser()) {
+        <a routerLink="/my-bookings" routerLinkActive="active">
+          {{ auth.currentUser()?.role === 'Customer' ? 'My Bookings' : 'All Bookings' }}
+        </a>
+      }
+    </nav>
+
+    <div class="nav-user">
+      @if (auth.currentUser(); as user) {
+        <span>{{ user.fullName }} <span class="role-pill">{{ user.role }}</span></span>
+        <button class="btn-logout" (click)="logout()">Logout</button>
+      } @else {
+        <a routerLink="/login" [queryParams]="{ mode: 'login' }" class="btn-signin">Log In</a>
+        <a routerLink="/login" [queryParams]="{ mode: 'signup' }" class="btn book-btn">Sign Up</a>
+      }
+    </div>
+  </div>
+</header>

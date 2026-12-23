@@ -1,0 +1,152 @@
+<div class="admin-header">
+  <div>
+    <h2 class="page-title">Admin Operations Console</h2>
+    <p class="subtitle">Schedule new flight routes, manage seat capacity, and onboard verified travel agents.</p>
+  </div>
+  <span class="badge">Administrator Access</span>
+</div>
+
+<!-- Live KPI Overview Strip -->
+<div class="kpi-strip">
+  <div class="card kpi-card">
+    <span class="kpi-icon">🧑‍💼</span>
+    <div>
+      <small>Registered Agents</small>
+      <strong>{{ agents.length }}</strong>
+    </div>
+  </div>
+  <div class="card kpi-card">
+    <span class="kpi-icon">🛡️</span>
+    <div>
+      <small>API Gateway</small>
+      <strong style="color: var(--success);">Rate-Limited & Active</strong>
+    </div>
+  </div>
+  <div class="card kpi-card">
+    <span class="kpi-icon">✈️</span>
+    <div>
+      <small>Fleet Operations</small>
+      <strong>Instant Seat Sync</strong>
+    </div>
+  </div>
+</div>
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}
+
+<div class="admin-grid">
+  <!-- Panel 1: Add New Flight -->
+  <div class="card">
+    <h3>✈️ Schedule New Flight</h3>
+    <form #flightForm="ngForm" (ngSubmit)="flightForm.valid && saveFlight()">
+      <div class="form-group">
+        <label>Flight Number</label>
+        <input [(ngModel)]="flight.flightNumber" name="fn" #fn="ngModel" placeholder="e.g. AI-202" required />
+        @if (fn.invalid && fn.touched) {
+          <small class="err-text">Flight number is required.</small>
+        }
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label>Origin City</label>
+          <input [(ngModel)]="flight.origin" name="or" #or="ngModel" placeholder="e.g. Mumbai" required />
+          @if (or.invalid && or.touched) {
+            <small class="err-text">Origin is required.</small>
+          }
+        </div>
+        <div class="form-group">
+          <label>Destination City</label>
+          <input [(ngModel)]="flight.destination" name="de" #de="ngModel" placeholder="e.g. Delhi" required />
+          @if (de.invalid && de.touched) {
+            <small class="err-text">Destination is required.</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Departure Date & Time</label>
+        <input [(ngModel)]="flight.departureTime" name="dt" #dt="ngModel" type="datetime-local" required />
+        @if (dt.invalid && dt.touched) {
+          <small class="err-text">Departure time is required.</small>
+        }
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label>Ticket Fare (₹)</label>
+          <input [(ngModel)]="flight.price" name="pr" #pr="ngModel" type="number" min="500" required />
+          @if (pr.invalid && pr.touched) {
+            <small class="err-text">Minimum fare is ₹500.</small>
+          }
+        </div>
+        <div class="form-group">
+          <label>Available Seats</label>
+          <input [(ngModel)]="flight.availableSeats" name="st" #st="ngModel" type="number" min="1" max="500" required />
+          @if (st.invalid && st.touched) {
+            <small class="err-text">Seats must be 1–500.</small>
+          }
+        </div>
+      </div>
+
+      <button class="btn book-btn full-width" type="submit" [disabled]="flightForm.invalid">
+        + Publish Flight Route
+      </button>
+    </form>
+  </div>
+
+  <!-- Panel 2: Onboard Travel Agent & Directory -->
+  <div class="card">
+    <h3>🧑‍💼 Onboard Travel Agent</h3>
+    <form #agentForm="ngForm" (ngSubmit)="agentForm.valid && saveAgent()">
+      <div class="form-group">
+        <label>Agent Full Name</label>
+        <input [(ngModel)]="agent.fullName" name="an" #an="ngModel" minlength="2" placeholder="e.g. Priya Nair" required />
+        @if (an.invalid && an.touched) {
+          <small class="err-text">Full name must be at least 2 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Agent Email</label>
+        <input [(ngModel)]="agent.email" name="ae" #ae="ngModel" type="email" email placeholder="agent@ofm.com" required />
+        @if (ae.invalid && ae.touched) {
+          <small class="err-text">Valid email is required.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Temporary Password</label>
+        <input [(ngModel)]="agent.password" name="ap" #ap="ngModel" type="password" minlength="6" placeholder="••••••••" required />
+        @if (ap.invalid && ap.touched) {
+          <small class="err-text">Password must be at least 6 characters.</small>
+        }
+      </div>
+
+      <button class="btn book-btn full-width" type="submit" [disabled]="agentForm.invalid">
+        + Register Travel Agent
+      </button>
+    </form>
+
+    <div class="agent-list">
+      <h4>Active Travel Agents ({{ agents.length }})</h4>
+      @if (agents.length === 0) {
+        <p class="muted" style="font-size: 0.86rem;">No travel agents onboarded yet.</p>
+      } @else {
+        @for (a of agents; track a.id) {
+          <div class="agent-row">
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+              <span class="agent-avatar">{{ a.fullName.charAt(0) }}</span>
+              <div>
+                <strong>{{ a.fullName }}</strong>
+                <small class="muted" style="display: block; font-size: 0.78rem;">{{ a.email }}</small>
+              </div>
+            </div>
+            <span class="badge">Agent #{{ a.id }}</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

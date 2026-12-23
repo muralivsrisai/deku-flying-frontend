@@ -1,0 +1,35 @@
+.error-box {
+  max-width: 480px;
+  margin: 4.5rem auto;
+  text-align: center;
+  border-top: 5px solid var(--danger);
+  box-shadow: 0 20px 40px -12px rgba(220, 38, 38, 0.16);
+  animation: cardRise 0.45s var(--ease-spring) both;
+}
+
+.icon {
+  display: inline-block;
+  font-size: 2.75rem;
+  margin-bottom: 0.65rem;
+  animation: iconPulse 1.6s ease-in-out infinite;
+}
+
+.error-box h2 {
+  color: var(--danger);
+  margin-bottom: 0.55rem;
+}
+
+.error-box p {
+  color: var(--muted);
+  margin-bottom: 1.65rem;
+}
+
+.error-box a.btn {
+  text-decoration: none;
+  display: inline-block;
+}
+
+@keyframes iconPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
