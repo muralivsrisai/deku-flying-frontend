@@ -151,3 +151,52 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Action buttons inside form & flight rows */
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.form-actions .full-width {
+  margin-top: 0;
+}
+
+.btn-secondary {
+  background: #f1f5f9;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.btn-edit {
+  background: #e0f2fe;
+  color: var(--primary);
+  border: 1px solid #bae6fd;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-edit:hover {
+  background: #bae6fd;
+}
+
+/* Keep the flights list compact when many routes exist */
+.scrollable-list {
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+

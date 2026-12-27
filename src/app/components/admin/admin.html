@@ -25,8 +25,8 @@
   <div class="card kpi-card">
     <span class="kpi-icon">✈️</span>
     <div>
-      <small>Fleet Operations</small>
-      <strong>Instant Seat Sync</strong>
+      <small>Scheduled Flights</small>
+      <strong>{{ flights.length }} Active Routes</strong>
     </div>
   </div>
 </div>
@@ -36,10 +36,10 @@
 }
 
 <div class="admin-grid">
-  <!-- Panel 1: Add New Flight -->
+  <!-- Panel 1: Add / Edit Flight & Active Flights List -->
   <div class="card">
-    <h3>✈️ Schedule New Flight</h3>
-    <form #flightForm="ngForm" (ngSubmit)="flightForm.valid && saveFlight()">
+    <h3>{{ editingFlightId ? '✏️ Edit Flight Route' : '✈️ Schedule New Flight' }}</h3>
+    <form #flightForm="ngForm" (ngSubmit)="flightForm.valid && saveFlight(flightForm)">
       <div class="form-group">
         <label>Flight Number</label>
         <input [(ngModel)]="flight.flightNumber" name="fn" #fn="ngModel" placeholder="e.g. AI-202" required />
@@ -76,9 +76,9 @@
       <div class="two-col">
         <div class="form-group">
           <label>Ticket Fare (₹)</label>
-          <input [(ngModel)]="flight.price" name="pr" #pr="ngModel" type="number" min="500" required />
+          <input [(ngModel)]="flight.price" name="pr" #pr="ngModel" type="number" min="100" required />
           @if (pr.invalid && pr.touched) {
-            <small class="err-text">Minimum fare is ₹500.</small>
+            <small class="err-text">Minimum fare is ₹100.</small>
           }
         </div>
         <div class="form-group">
@@ -90,16 +90,43 @@
         </div>
       </div>
 
-      <button class="btn book-btn full-width" type="submit" [disabled]="flightForm.invalid">
-        + Publish Flight Route
-      </button>
+      <div class="form-actions">
+        <button class="btn book-btn full-width" type="submit" [disabled]="flightForm.invalid">
+          {{ editingFlightId ? 'Save Flight Changes' : '+ Publish Flight Route' }}
+        </button>
+        @if (editingFlightId) {
+          <button class="btn btn-secondary" type="button" (click)="cancelEdit(flightForm)">Cancel</button>
+        }
+      </div>
     </form>
+
+    <!-- Scheduled Flights List -->
+    <div class="agent-list">
+      <h4>Scheduled Flights ({{ flights.length }})</h4>
+      @if (flights.length === 0) {
+        <p class="muted" style="font-size: 0.86rem;">No flights scheduled yet.</p>
+      } @else {
+        <div class="scrollable-list">
+          @for (f of flights; track f.id) {
+            <div class="agent-row">
+              <div>
+                <strong>{{ f.flightNumber }}: {{ f.origin }} → {{ f.destination }}</strong>
+                <small class="muted" style="display: block; font-size: 0.78rem;">
+                  {{ f.departureTime | date:'medium' }} • ₹{{ f.price }} • {{ f.availableSeats }} seats
+                </small>
+              </div>
+              <button class="btn btn-edit" type="button" (click)="editFlight(f)">Edit</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
   </div>
 
   <!-- Panel 2: Onboard Travel Agent & Directory -->
   <div class="card">
     <h3>🧑‍💼 Onboard Travel Agent</h3>
-    <form #agentForm="ngForm" (ngSubmit)="agentForm.valid && saveAgent()">
+    <form #agentForm="ngForm" (ngSubmit)="agentForm.valid && saveAgent(agentForm)">
       <div class="form-group">
         <label>Agent Full Name</label>
         <input [(ngModel)]="agent.fullName" name="an" #an="ngModel" minlength="2" placeholder="e.g. Priya Nair" required />
